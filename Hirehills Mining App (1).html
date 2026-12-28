@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HIREHILLS NETWORK | تطبيق التعدين السحابي</title>
+    <!-- خط Cairo العربي و Inter للأرقام -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Inter', 'sans-serif'],
+                        mono: ['Inter', 'monospace'],
+                    },
+                    colors: {
+                        bgDeep: '#0a0704',
+                        cardDark: '#140f0a',
+                        cardHover: '#1c150e',
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 20px rgba(245, 158, 11, 0.25)',
+                        'gold-strong': '0 0 28px rgba(245, 158, 11, 0.45)',
+                        'green-glow': '0 0 15px rgba(16, 185, 129, 0.3)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050302;
+            color: #f8fafc;
+            font-family: 'Cairo', 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* إطار التطبيق المتجاوب (ملء الشاشة على الهاتف، وإطار موبايل أنيق على سطح المكتب) */
+        .app-shell {
+            background-color: #0a0704;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(245, 158, 11, 0.12) 0%, transparent 45%),
+                radial-gradient(circle at 100% 60%, rgba(217, 119, 6, 0.06) 0%, transparent 35%);
+            min-height: 100vh;
+            width: 100%;
+            max-width: 440px;
+            margin: 0 auto;
+            position: relative;
+            padding-bottom: 84px;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.9);
+            border-left: 1px solid rgba(245, 158, 11, 0.12);
+            border-right: 1px solid rgba(245, 158, 11, 0.12);
+        }
+
+        .hh-card {
+            background: #140f0a;
+            border: 1px solid rgba(245, 158, 11, 0.18);
+            border-radius: 1.25rem;
+            transition: border-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .hh-card-glow {
+            background: linear-gradient(160deg, #1a120a 0%, #110c07 100%);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            box-shadow: inset 0 1px 0 rgba(251, 191, 36, 0.2), 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .btn-gold {
+            background: linear-gradient(90deg, #f59e0b 0%, #d97706 100%);
+            color: #0a0704;
+            box-shadow: 0 4px 20px rgba(245, 158, 11, 0.35);
+        }
+        .btn-gold:active {
+            transform: scale(0.98);
+        }
+
+        /* إخفاء شريط التمرير مع إبقاء التمرير سلساً */
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: #0a0704; }
+        ::-webkit-scrollbar-thumb { background: rgba(245, 158, 11, 0.25); border-radius: 4px; }
+
+        /* تبويبات الصفحات */
+        .tab-view { display: none; animation: fadeIn 0.25s ease; }
+        .tab-view.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* تأثير الموجة الذهبية في بطاقة التعدين */
+        .wave-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23f59e0b' fill-opacity='0.08' d='M0,192L48,197.3C96,203,192,213,288,197.3C384,181,480,139,576,144C672,149,768,203,864,218.7C960,235,1056,213,1152,186.7C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: bottom center;
+            background-size: cover;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- حاوية الإشعارات العائمة (بديلة عن alert) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-[380px] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- إطار التطبيق الرئيسي -->
+    <div class="app-shell">
+
+        <!-- ========================================= -->
+        <!-- 1. الصفحة الرئيسية (HOME)                 -->
+        <!-- ========================================= -->
+        <main id="view-home" class="tab-view active px-4 pt-5 space-y-4">
+            <!-- الهيدر -->
+            <header class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/40 flex items-center justify-center shadow-gold-glow">
+                        <i data-lucide="atom" class="w-5 h-5 text-amber-400"></i>
+                    </div>
+                    <div class="leading-tight">
+                        <div class="font-black text-white text-sm tracking-wide italic uppercase" id="ui-network-name">HIREHILLS</div>
+                        <div class="text-[11px] font-bold text-amber-400 tracking-widest uppercase">NETWORK</div>
+                    </div>
+                </div>
+                <!-- شارة سرعة التعدين -->
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1a130b] border border-amber-500/25">
+                    <div class="w-6 h-6 rounded-full bg-amber-500/15 flex items-center justify-center">
+                        <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-400 fill-amber-400"></i>
+                    </div>
+                    <div class="text-left leading-tight">
+                        <div class="text-[9px] text-slate-400">سرعة التعدين</div>
+                        <div class="text-xs font-mono font-bold text-amber-400" id="ui-mining-rate">0.40 HHT/H</div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- بطاقة التعدين الرئيسية -->
+            <section class="hh-card-glow wave-bg rounded-3xl p-5 text-center relative overflow-hidden">
+                <div class="flex items-center justify-between mb-5">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#0d0905]/80 border border-amber-500/30 text-[11px] font-bold text-amber-400">
+                        <i data-lucide="zap" class="w-3 h-3"></i>
+                        <span>بروتوكول <span class="ui-ticker">HHT</span></span>
+                    </div>
+                    <div id="home-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>التعدين نشط</span>
+                    </div>
+                </div>
+
+                <!-- عداد الجلسة الحالية -->
+                <div class="my-3 flex items-baseline justify-center gap-2">
+                    <span id="ui-session-balance" class="text-5xl font-black font-mono text-white tracking-tight">0.90778</span>
+                    <span class="text-lg font-black italic text-amber-400 ui-ticker">HHT</span>
+                </div>
+
+                <!-- الرصيد الإجمالي -->
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#0a0704]/80 border border-amber-500/20 text-xs text-amber-200/90 mt-2">
+                    <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>الرصيد الإجمالي: <strong id="ui-total-balance-inline" class="font-mono text-white">291.48</strong> <span class="ui-ticker text-amber-400">HHT</span></span>
+                </div>
+            </section>
+
+            <!-- بطاقة حالة العقدة والوقت المتبقي -->
+            <section class="hh-card p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/30 flex items-center justify-center">
+                            <i data-lucide="clock" class="w-5 h-5 text-amber-400"></i>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">الوقت المتبقي</div>
+                            <div id="ui-countdown" class="text-lg font-black font-mono text-white tracking-wider">05:43:49</div>
+                        </div>
+                    </div>
+                    <div class="h-8 w-px bg-amber-500/15"></div>
+                    <div class="text-left">
+                        <div class="text-[11px] text-slate-400 mb-1">حالة العقدة</div>
+                        <span id="ui-node-status" class="px-3 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold">نشط</span>
+                    </div>
+                </div>
+                <!-- شريط التقدم البرتقالي المتوهج -->
+                <div class="flex items-center gap-3 mt-2">
+                    <span id="ui-sync-text" class="text-[11px] text-slate-400 whitespace-nowrap">جارٍ المزامنة...</span>
+                    <div class="flex-1 h-2.5 bg-[#0a0704] rounded-full overflow-hidden border border-amber-500/20">
+                        <div id="ui-progress-bar" class="h-full bg-gradient-to-l from-amber-300 via-amber-500 to-orange-600 rounded-full transition-all duration-500 shadow-gold-glow" style="width: 28%;"></div>
+                    </div>
+                    <span id="ui-progress-pct" class="text-xs font-mono font-bold text-amber-400">28%</span>
+                </div>
+            </section>
+
+            <!-- بطاقتان جنباً إلى جنب: تعزيز & بلوكشين -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="openRewardedAdModal()" class="hh-card p-3.5 flex items-center justify-between text-right hover:border-amber-400/50 active:scale-[0.98] transition">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-amber-500/10 border border-amber-500/25 flex items-center justify-center shrink-0">
+                            <i data-lucide="rocket" class="w-4 h-4 text-amber-400"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-slate-400">تعزيز (إعلان)</div>
+                            <div class="text-xs font-bold text-white font-mono"><span id="ui-boost-count">0</span>/3 مستخدم</div>
+                        </div>
+                    </div>
+                    <i data-lucide="chevron-left" class="w-4 h-4 text-amber-500/60"></i>
+                </button>
+
+                <div class="hh-card p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-full bg-[#0a0704] border border-cyan-500/30 flex items-center justify-center shrink-0">
+                            <i data-lucide="layers" class="w-4 h-4 text-emerald-400"></i>
+                        </div>
+                        <div>
+                            <div class="text-[10px] text-slate-400">بلوكشين</div>
+                            <div id="ui-blockchain" class="text-xs font-bold text-white flex items-center gap-1">
+                                Solana
+                                <i data-lucide="external-link" class="w-3 h-3 text-amber-400"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- زر التعدين الرئيسي البارز -->
+            <button id="btn-main-mining" onclick="toggleMining()" class="w-full py-4 rounded-2xl border border-amber-500/40 bg-gradient-to-r from-[#26190c] via-[#3a2510] to-[#26190c] hover:border-amber-400 transition flex items-center justify-center gap-3 shadow-gold-glow active:scale-[0.98]">
+                <div class="w-10 h-10 rounded-full bg-amber-500/20 border border-amber-400/50 flex items-center justify-center">
+                    <i data-lucide="pickaxe" class="w-5 h-5 text-amber-400"></i>
+                </div>
+                <span id="btn-main-mining-text" class="text-lg font-extrabold text-white">التعدين نشط</span>
+            </button>
+
+            <!-- بانر الانضمام إلى تيليجرام -->
+            <a id="ui-telegram-link" href="https://t.me/hirehillsnetwork" target="_blank" rel="noopener noreferrer" class="hh-card p-3.5 flex items-center justify-between hover:border-amber-400/50 transition">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full btn-gold flex items-center justify-center shrink-0">
+                        <i data-lucide="send" class="w-5 h-5 text-[#0a0704] -rotate-12"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-white">Join Telegram Group</div>
+                        <div id="ui-telegram-display" class="text-xs font-mono text-amber-400">t.me/hirehillsnetwork</div>
+                    </div>
+                </div>
+                <i data-lucide="chevron-left" class="w-5 h-5 text-amber-500/70"></i>
+            </a>
+
+            <!-- منطقة إعلانات غوغل (Google AdSense) / إعلانات خارجية (الرئيسية) -->
+            <div class="ad-slot-container" id="home-ad-slot"></div>
+
+            <!-- مخطط السوق المباشر (Live Market Chart - Candlestick) -->
+            <section class="hh-card p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <div>
+                        <div class="text-[10px] font-bold text-amber-400 flex items-center gap-1 uppercase tracking-wider">
+                            <i data-lucide="trending-up" class="w-3 h-3"></i>
+                            LIVE MARKET CHART
+                        </div>
+                        <h3 class="text-base font-black text-white italic"><span class="ui-ticker">HHT</span> <span class="text-amber-400">Token Chart</span></h3>
+                    </div>
+                    <span class="text-[10px] font-mono text-slate-400 bg-[#0a0704] px-2 py-1 rounded-lg border border-amber-500/15">
+                        <span class="ui-ticker">HHT</span> / USDT (ORCA)
+                    </span>
+                </div>
+
+                <!-- شريط أدوات المخطط والفترات الزمنية -->
+                <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-amber-500/15">
+                    <div class="flex items-center gap-1">
+                        <button onclick="changeChartTF('15m')" data-tf="15m" class="tf-btn px-2 py-1 rounded-md text-[11px] font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30">15m</button>
+                        <button onclick="changeChartTF('1H')" data-tf="1H" class="tf-btn px-2 py-1 rounded-md text-[11px] font-mono font-bold text-slate-400 hover:text-white">1H</button>
+                        <button onclick="changeChartTF('4H')" data-tf="4H" class="tf-btn px-2 py-1 rounded-md text-[11px] font-mono font-bold text-slate-400 hover:text-white">4H</button>
+                        <button onclick="changeChartTF('1D')" data-tf="1D" class="tf-btn px-2 py-1 rounded-md text-[11px] font-mono font-bold text-slate-400 hover:text-white">1D</button>
+                    </div>
+                    <div class="text-left font-mono">
+                        <div class="text-xs font-bold text-emerald-400" id="chart-live-price">0.001307</div>
+                        <div class="text-[9px] text-emerald-400/80">+2.45%</div>
+                    </div>
+                </div>
+
+                <!-- Canvas رسم الشموع اليابانية -->
+                <div class="relative w-full h-56 bg-[#0d0906] rounded-xl overflow-hidden border border-amber-500/10">
+                    <canvas id="candleChart" class="w-full h-full block"></canvas>
+                </div>
+                <div class="flex items-center justify-between mt-2 text-[10px] text-slate-500 font-mono">
+                    <span id="chart-utc-time">19:05:34 (UTC)</span>
+                    <span class="text-purple-400/90 flex items-center gap-1">
+                        <i data-lucide="activity" class="w-3 h-3"></i>
+                        Powered by GeckoTerminal Sim
+                    </span>
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================= -->
+        <!-- 2. صفحة المحفظة (WALLET)                  -->
+        <!-- ========================================= -->
+        <main id="view-wallet" class="tab-view px-4 pt-5 space-y-4">
+            <!-- هيدر المحفظة -->
+            <header class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/35 flex items-center justify-center">
+                        <i data-lucide="wallet" class="w-5 h-5 text-amber-400"></i>
+                    </div>
+                    <span class="font-black italic text-lg text-white tracking-wide">MY<span class="text-amber-400">WALLET</span></span>
+                </div>
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#1a130b] border border-amber-500/30 text-[11px] font-bold text-amber-300">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>الرصيد الآمن</span>
+                </div>
+            </header>
+
+            <!-- البطاقة الرئيسية للمحفظة -->
+            <section class="hh-card-glow rounded-3xl p-5 space-y-4">
+                <!-- عنوان العقد + السعر -->
+                <div class="flex flex-col gap-2">
+                    <div class="inline-flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-[#0a0704]/90 border border-amber-500/20">
+                        <span class="text-[11px] font-mono text-amber-200 truncate"><span class="ui-ticker">HHT</span> MINT: <span id="ui-mint-address" class="text-slate-300">F1gCV...eWaSa</span></span>
+                        <button onclick="copyText('F1gCV8x9Km2nPqR7sTuVwXyZ4eWaSa', 'تم نسخ عنوان العقد بنجاح')" class="text-amber-400 hover:text-amber-300 p-1">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="inline-flex self-start items-center gap-1.5 px-3 py-1 rounded-full bg-[#0a0704]/80 border border-emerald-500/25 text-xs font-mono text-emerald-400">
+                        <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+                        <span>1 <span class="ui-ticker">HHT</span> ≈ $<span id="ui-wallet-price">0.001307</span></span>
+                    </div>
+                </div>
+
+                <!-- الرصيد المُعدّن -->
+                <div class="bg-[#0d0905]/90 border border-amber-500/20 rounded-2xl p-5 text-center">
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-[11px] font-bold text-amber-400 mb-3">
+                        <i data-lucide="pickaxe" class="w-3 h-3"></i>
+                        <span>الرصيد المُعدّن</span>
+                    </div>
+                    <div class="flex items-baseline justify-center gap-2">
+                        <span id="ui-wallet-balance" class="text-4xl font-black font-mono text-white">291.48</span>
+                        <span class="text-lg font-black italic text-amber-400 ui-ticker">HHT</span>
+                    </div>
+                    <div class="inline-block mt-3 px-4 py-1 rounded-full bg-[#1a130b] border border-amber-500/15 text-xs text-slate-300">
+                        القيمة التقديرية: <strong id="ui-wallet-usd" class="font-mono text-white">$0.38</strong>
+                    </div>
+                </div>
+
+                <!-- زر السحب العريض -->
+                <button onclick="openWithdrawModal()" class="w-full py-3.5 rounded-2xl btn-gold font-extrabold text-base flex items-center justify-center gap-2">
+                    <span>سحب</span>
+                    <i data-lucide="arrow-up-left" class="w-5 h-5"></i>
+                </button>
+
+                <!-- 3 بطاقات إحصائيات صغيرة -->
+                <div class="grid grid-cols-3 gap-2.5 pt-1">
+                    <div class="bg-[#0d0905]/90 border border-amber-500/15 rounded-2xl p-3 text-center">
+                        <div class="w-7 h-7 mx-auto rounded-full bg-amber-500/15 flex items-center justify-center mb-1.5">
+                            <i data-lucide="trending-up" class="w-3.5 h-3.5 text-amber-400"></i>
+                        </div>
+                        <div id="ui-stat-sessions" class="text-base font-black font-mono text-white">165</div>
+                        <div class="text-[10px] text-slate-400">الجلسات</div>
+                    </div>
+                    <div class="bg-[#0d0905]/90 border border-amber-500/15 rounded-2xl p-3 text-center">
+                        <div class="w-7 h-7 mx-auto rounded-full bg-orange-500/15 flex items-center justify-center mb-1.5">
+                            <i data-lucide="arrow-down-left" class="w-3.5 h-3.5 text-orange-400"></i>
+                        </div>
+                        <div id="ui-stat-withdraws" class="text-base font-black font-mono text-white">7</div>
+                        <div class="text-[10px] text-slate-400">عمليات السحب</div>
+                    </div>
+                    <div class="bg-[#0d0905]/90 border border-amber-500/15 rounded-2xl p-3 text-center">
+                        <div class="w-7 h-7 mx-auto rounded-full bg-emerald-500/15 flex items-center justify-center mb-1.5">
+                            <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-400"></i>
+                        </div>
+                        <div id="ui-stat-price" class="text-sm font-black font-mono text-white">$0.0013</div>
+                        <div class="text-[10px] text-slate-400">سعر العملة</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- إعلان بانر مدمج قبل السجلات -->
+            <div class="ad-slot-container" id="wallet-ad-slot"></div>
+
+            <!-- سجلات التسجيل / المعاملات -->
+            <section class="space-y-2.5">
+                <div class="flex items-center justify-between px-1">
+                    <div class="flex items-center gap-2 text-sm font-bold text-slate-200">
+                        <i data-lucide="history" class="w-4 h-4 text-amber-400"></i>
+                        <span>سجلات التسجيل</span>
+                    </div>
+                    <span id="ui-logs-count" class="px-2.5 py-0.5 rounded-full bg-[#1a130b] border border-amber-500/20 text-xs font-mono text-amber-400">17</span>
+                </div>
+                <div id="ui-transactions-list" class="space-y-2.5">
+                    <!-- يتم توليد العناصر عبر JavaScript -->
+                </div>
+            </section>
+        </main>
+
+        <!-- ========================================= -->
+        <!-- 3. صفحة الدعوة (INVITE)                   -->
+        <!-- ========================================= -->
+        <main id="view-invite" class="tab-view px-4 pt-5 space-y-4">
+            <header class="text-center py-2">
+                <div class="w-16 h-16 mx-auto rounded-full bg-amber-500/15 border border-amber-500/40 flex items-center justify-center mb-3 shadow-gold-glow">
+                    <i data-lucide="gift" class="w-8 h-8 text-amber-400"></i>
+                </div>
+                <h2 class="text-xl font-black text-white">ادعُ أصدقاءك وضاعف أرباحك</h2>
+                <p class="text-xs text-slate-400 mt-1">احصل على مكافأة <strong class="text-amber-400">+10% سرعة تعدين</strong> دائمة عن كل صديق ينضم عبر رابطك.</p>
+            </header>
+
+            <section class="hh-card-glow p-5 rounded-3xl space-y-4">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1.5">رابط الإحالة الخاص بك</label>
+                    <div class="flex items-center gap-2 bg-[#0a0704] border border-amber-500/25 rounded-xl p-2.5">
+                        <span id="ui-referral-link" class="text-xs font-mono text-amber-300 truncate flex-1">https://hirehills.net/ref/ALGERIA99</span>
+                        <button onclick="copyText(document.getElementById('ui-referral-link').textContent, 'تم نسخ رابط الإحالة!')" class="px-3 py-1.5 rounded-lg btn-gold text-xs font-bold shrink-0">نسخ</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 text-center">
+                    <div class="bg-[#0d0905] border border-amber-500/15 rounded-2xl p-3">
+                        <div class="text-2xl font-black font-mono text-white">12</div>
+                        <div class="text-[11px] text-slate-400">الأصدقاء المدعوون</div>
+                    </div>
+                    <div class="bg-[#0d0905] border border-emerald-500/20 rounded-2xl p-3">
+                        <div class="text-2xl font-black font-mono text-emerald-400">+120%</div>
+                        <div class="text-[11px] text-slate-400">مكافأة السرعة</div>
+                    </div>
+                </div>
+                <button onclick="shareReferral()" class="w-full py-3.5 rounded-2xl btn-gold font-extrabold text-sm flex items-center justify-center gap-2">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    مشاركة رابط الدعوة الآن
+                </button>
+            </section>
+
+            <!-- إعلان راعي خارجي في صفحة الدعوة -->
+            <div class="ad-slot-container" id="invite-ad-slot"></div>
+        </main>
+
+        <!-- ========================================= -->
+        <!-- 4. صفحة الفريق (CIRCLE)                   -->
+        <!-- ========================================= -->
+        <main id="view-circle" class="tab-view px-4 pt-5 space-y-4">
+            <header class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-black text-white">فريق التعدين (Circle)</h2>
+                    <p class="text-xs text-slate-400">أعضاء شبكتك النشطون يساهمون في رفع سرعتك.</p>
+                </div>
+                <button onclick="pingAllInactive()" class="px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35 text-amber-400 text-xs font-bold flex items-center gap-1.5">
+                    <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                    تذكير الكل
+                </button>
+            </header>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="hh-card p-3.5 flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-emerald-400 shadow-green-glow"></div>
+                    <div>
+                        <div class="text-lg font-black font-mono text-white">3</div>
+                        <div class="text-[10px] text-slate-400">نشطون الآن</div>
+                    </div>
+                </div>
+                <div class="hh-card p-3.5 flex items-center gap-3">
+                    <div class="w-3 h-3 rounded-full bg-slate-500"></div>
+                    <div>
+                        <div class="text-lg font-black font-mono text-white">2</div>
+                        <div class="text-[10px] text-slate-400">غير نشطين</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ui-circle-list" class="space-y-2.5">
+                <!-- يتم التوليد عبر JS -->
+            </div>
+        </main>
+
+        <!-- ========================================= -->
+        <!-- 5. صفحة القائمة والإعدادات (MENU)         -->
+        <!-- ========================================= -->
+        <main id="view-menu" class="tab-view px-4 pt-5 space-y-4">
+            <header>
+                <h2 class="text-xl font-black text-white flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5 text-amber-400"></i>
+                    الإعدادات وإدارة الإعلانات
+                </h2>
+                <p class="text-xs text-slate-400">خصص عملتك وتحكم في إعلانات Google AdSense والإعلانات الخارجية.</p>
+            </header>
+
+            <!-- إعدادات العملة -->
+            <section class="hh-card p-4 space-y-3">
+                <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2 border-b border-amber-500/15 pb-2">
+                    <i data-lucide="coins" class="w-4 h-4"></i>
+                    إعدادات العملة والشبكة
+                </h3>
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">اسم الشبكة</label>
+                    <input type="text" id="set-network-name" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white text-sm focus:outline-none focus:border-amber-400">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-[11px] text-slate-400 block mb-1">رمز العملة (Ticker)</label>
+                        <input type="text" id="set-ticker" maxlength="6" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-sm uppercase focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="text-[11px] text-slate-400 block mb-1">سعر العملة ($)</label>
+                        <input type="number" step="0.0001" id="set-price" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-sm focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-[11px] text-slate-400 block mb-1">السرعة الأساسية (/ساعة)</label>
+                        <input type="number" step="0.05" id="set-rate" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-sm focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="text-[11px] text-slate-400 block mb-1">البلوكشين</label>
+                        <input type="text" id="set-blockchain" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white text-sm focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">رابط مجموعة تيليجرام</label>
+                    <input type="text" id="set-telegram" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-xs focus:outline-none focus:border-amber-400">
+                </div>
+            </section>
+
+            <!-- إدارة إعلانات غوغل (AdSense) والإعلانات الخارجية -->
+            <section class="hh-card p-4 space-y-3 border-amber-500/35">
+                <div class="flex items-center justify-between border-b border-amber-500/15 pb-2">
+                    <h3 class="text-sm font-bold text-amber-400 flex items-center gap-2">
+                        <i data-lucide="megaphone" class="w-4 h-4"></i>
+                        إدارة الإعلانات (AdSense / خارجية)
+                    </h3>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="set-ads-enabled" class="sr-only peer">
+                        <div class="w-10 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-[-100%] peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all relative"></div>
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="text-[11px] text-slate-400 block mb-1">معرف ناشر AdSense</label>
+                        <input type="text" id="set-adsense-pub" placeholder="ca-pub-XXXXXXXX" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-xs focus:outline-none focus:border-amber-400">
+                    </div>
+                    <div>
+                        <label class="text-[11px] text-slate-400 block mb-1">معرف الوحدة (Slot ID)</label>
+                        <input type="text" id="set-adsense-slot" placeholder="1234567890" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-xs focus:outline-none focus:border-amber-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">نوع الإعلان المعروض</label>
+                    <select id="set-ad-mode" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white text-xs focus:outline-none focus:border-amber-400">
+                        <option value="external">إعلان خارجي مخصص (Banner)</option>
+                        <option value="adsense">وحدة Google AdSense</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">عنوان الإعلان الخارجي</label>
+                    <input type="text" id="set-ext-title" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white text-xs focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">وصف الإعلان الخارجي</label>
+                    <input type="text" id="set-ext-desc" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white text-xs focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="text-[11px] text-slate-400 block mb-1">رابط الإعلان الخارجي (URL)</label>
+                    <input type="text" id="set-ext-url" class="w-full px-3 py-2 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-xs focus:outline-none focus:border-amber-400">
+                </div>
+            </section>
+
+            <button onclick="saveAllSettings()" class="w-full py-3.5 rounded-2xl btn-gold font-extrabold text-sm shadow-gold-glow">
+                حفظ جميع الإعدادات وتطبيقها فوراً
+            </button>
+
+            <button onclick="resetDemoData()" class="w-full py-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold">
+                إعادة ضبط بيانات المحاكاة
+            </button>
+        </main>
+
+        <!-- ========================================= -->
+        <!-- شريط التنقل السفلي الثابت (Bottom Nav)     -->
+        <!-- ========================================= -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] h-[72px] bg-[#0d0905]/95 backdrop-blur-md border-t border-amber-500/20 flex items-center justify-around px-2 z-40">
+            <button onclick="switchTab('home')" data-tab="home" class="nav-btn active flex flex-col items-center gap-1 text-amber-400 transition w-16">
+                <i data-lucide="layout-grid" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-wider">HOME</span>
+            </button>
+            <button onclick="switchTab('wallet')" data-tab="wallet" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-amber-300 transition w-16">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-wider">WALLET</span>
+            </button>
+            <button onclick="switchTab('invite')" data-tab="invite" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-amber-300 transition w-16">
+                <i data-lucide="user-plus" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-wider">INVITE</span>
+            </button>
+            <button onclick="switchTab('circle')" data-tab="circle" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-amber-300 transition w-16">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-wider">CIRCLE</span>
+            </button>
+            <button onclick="switchTab('menu')" data-tab="menu" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-amber-300 transition w-16">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+                <span class="text-[10px] font-bold tracking-wider">MENU</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- نافذة الإعلان بمكافأة (Rewarded Ad Modal)  -->
+    <!-- ========================================= -->
+    <div id="rewarded-ad-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="hh-card-glow rounded-3xl w-full max-w-[360px] p-6 text-center space-y-4">
+            <div class="flex items-center justify-between text-xs text-amber-400 font-bold">
+                <span class="flex items-center gap-1"><i data-lucide="play-circle" class="w-4 h-4"></i> إعلان بمكافأة (Rewarded Ad)</span>
+                <span id="ad-timer-badge" class="px-2.5 py-0.5 rounded-full bg-amber-500/20 font-mono">5 ثوانٍ</span>
+            </div>
+            <div class="bg-[#0a0704] border border-amber-500/25 rounded-2xl p-6 space-y-2">
+                <i data-lucide="rocket" class="w-12 h-12 mx-auto text-amber-400 animate-bounce"></i>
+                <h4 class="text-white font-bold text-base">احصل على تعزيز +0.15 <span class="ui-ticker">HHT</span>/ساعة</h4>
+                <p class="text-xs text-slate-400">هذه محاكاة لإعلان فيديو غوغل بمكافأة. انتظر انتهاء العداد للحصول على المكافأة فوراً.</p>
+            </div>
+            <div class="w-full h-2 bg-[#0a0704] rounded-full overflow-hidden">
+                <div id="ad-progress-bar" class="h-full bg-amber-400 transition-all duration-1000" style="width: 0%;"></div>
+            </div>
+            <button id="ad-claim-btn" disabled onclick="claimBoostReward()" class="w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-bold text-sm transition">
+                يرجى الانتظار...
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================= -->
+    <!-- نافذة طلب السحب (Withdraw Modal)          -->
+    <!-- ========================================= -->
+    <div id="withdraw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="hh-card-glow rounded-3xl w-full max-w-[360px] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-black text-white">سحب الرصيد</h3>
+                <button onclick="closeWithdrawModal()" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">عنوان محفظة الاستلام (<span id="wd-chain">Solana</span>)</label>
+                    <input type="text" id="wd-address" placeholder="أدخل عنوان محفظتك..." class="w-full px-3 py-2.5 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-xs focus:outline-none focus:border-amber-400">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 block mb-1">المبلغ المراد سحبه (<span class="ui-ticker">HHT</span>)</label>
+                    <input type="number" id="wd-amount" value="10" min="1" class="w-full px-3 py-2.5 rounded-xl bg-[#0a0704] border border-amber-500/25 text-white font-mono text-sm focus:outline-none focus:border-amber-400">
+                </div>
+            </div>
+            <button onclick="submitWithdraw()" class="w-full py-3 rounded-xl btn-gold font-extrabold text-sm">تأكيد طلب السحب</button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================
+        // 1. إدارة الحالة و LocalStorage
+        // =========================================
+        const STORAGE_KEY = 'hirehills_mining_app_v1';
+
+        const defaultState = {
+            networkName: 'HIREHILLS',
+            ticker: 'HHT',
+            price: 0.001307,
+            baseRate: 0.40,
+            blockchain: 'Solana',
+            telegramUrl: 'https://t.me/hirehillsnetwork',
+            isMining: true,
+            sessionBalance: 0.90778,
+            totalBalance: 291.48,
+            remainingSeconds: 20629, // 05:43:49
+            boostCount: 0,
+            sessionsCount: 165,
+            withdrawsCount: 7,
+            ads: {
+                enabled: true,
+                mode: 'external', // 'external' or 'adsense'
+                adsensePub: '',
+                adsenseSlot: '',
+                extTitle: 'منصة تداول العملات الجديدة',
+                extDesc: 'احصل على بونص ترحيبي 50$ عند التسجيل اليوم وبدء التداول!',
+                extUrl: 'https://t.me/hirehillsnetwork'
+            },
+            transactions: [
+                { id: 1, title: 'مكافأة التعدين', amount: '+3.20', date: '2026/12/28', status: 'تم التحقق' },
+                { id: 2, title: 'مكافأة التعدين', amount: '+3.99', date: '2026/12/27', status: 'تم التحقق' },
+                { id: 3, title: 'مكافأة تعزيز الإعلان', amount: '+1.50', date: '2026/12/26', status: 'تم التحقق' }
+            ],
+            circle: [
+                { name: 'أحمد العلي', status: 'active', rate: '+0.04/س' },
+                { name: 'سارة محمد', status: 'active', rate: '+0.04/س' },
+                { name: 'كريم بن يوسف', status: 'inactive', rate: '0.00/س' },
+                { name: 'ليلى حسن', status: 'active', rate: '+0.04/س' },
+                { name: 'عمر طارق', status: 'inactive', rate: '0.00/س' }
+            ]
+        };
+
+        let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultState);
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        // =========================================
+        // 2. دوال مساعدة (Toast & Copy)
+        // =========================================
+        function showToast(msg, type = 'gold') {
+            const c = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const style = type === 'green'
+                ? 'bg-[#0d1f18] border-emerald-500/50 text-emerald-300'
+                : type === 'red'
+                ? 'bg-[#210d0d] border-red-500/50 text-red-300'
+                : 'bg-[#1f160c] border-amber-500/50 text-amber-300';
+            el.className = `px-4 py-2.5 rounded-xl border text-xs font-bold text-center shadow-2xl transition-all duration-300 ${style}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+        }
+
+        function copyText(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(successMsg || 'تم النسخ بنجاح', 'green');
+        }
+
+        function shareReferral() {
+            const link = document.getElementById('ui-referral-link').textContent;
+            if (navigator.share) {
+                navigator.share({ title: state.networkName, text: `انضم معي لتعدين عملة ${state.ticker}!`, url: link }).catch(() => {});
+            } else {
+                copyText(link, 'تم نسخ رابط الدعوة لمشاركته!');
+            }
+        }
+
+        // =========================================
+        // 3. التنقل بين التبويبات
+        // =========================================
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`view-${tabId}`).classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('text-amber-400');
+                    btn.classList.remove('text-slate-500');
+                } else {
+                    btn.classList.remove('text-amber-400');
+                    btn.classList.add('text-slate-500');
+                }
+            });
+
+            if (tabId === 'home') {
+                setTimeout(drawCandleChart, 50);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================
+        // 4. تحديث الواجهة والإعلانات
+        // =========================================
+        function getCurrentRate() {
+            return state.baseRate + (state.boostCount * 0.15);
+        }
+
+        function renderUI() {
+            document.getElementById('ui-network-name').textContent = state.networkName;
+            document.querySelectorAll('.ui-ticker').forEach(el => el.textContent = state.ticker);
+            document.getElementById('ui-mining-rate').textContent = `${getCurrentRate().toFixed(2)} ${state.ticker}/H`;
+            document.getElementById('ui-blockchain').innerHTML = `${state.blockchain} <i data-lucide="external-link" class="w-3 h-3 text-amber-400"></i>`;
+            document.getElementById('wd-chain').textContent = state.blockchain;
+            document.getElementById('ui-boost-count').textContent = state.boostCount;
+
+            // تيليجرام
+            document.getElementById('ui-telegram-link').href = state.telegramUrl;
+            document.getElementById('ui-telegram-display').textContent = state.telegramUrl.replace('https://', '');
+
+            // الأرصدة والأسعار
+            document.getElementById('ui-session-balance').textContent = state.sessionBalance.toFixed(5);
+            document.getElementById('ui-total-balance-inline').textContent = state.totalBalance.toFixed(2);
+            document.getElementById('ui-wallet-balance').textContent = state.totalBalance.toFixed(2);
+            document.getElementById('ui-wallet-price').textContent = state.price.toFixed(6);
+            document.getElementById('ui-stat-price').textContent = `$${state.price.toFixed(4)}`;
+            document.getElementById('ui-wallet-usd').textContent = `$${(state.totalBalance * state.price).toFixed(2)}`;
+            document.getElementById('ui-stat-sessions').textContent = state.sessionsCount;
+            document.getElementById('ui-stat-withdraws').textContent = state.withdrawsCount;
+            document.getElementById('chart-live-price').textContent = state.price.toFixed(6);
+
+            // حالة التعدين
+            const badge = document.getElementById('home-status-badge');
+            const nodeStatus = document.getElementById('ui-node-status');
+            const mainBtnText = document.getElementById('btn-main-mining-text');
+            if (state.isMining) {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-bold text-emerald-400';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>التعدين نشط</span>`;
+                nodeStatus.className = 'px-3 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold';
+                nodeStatus.textContent = 'نشط';
+                mainBtnText.textContent = 'التعدين نشط';
+                document.getElementById('ui-sync-text').textContent = 'جارٍ المزامنة...';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 border border-red-500/40 text-[11px] font-bold text-red-400';
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span><span>متوقف</span>`;
+                nodeStatus.className = 'px-3 py-0.5 rounded-full bg-red-500/15 border border-red-500/30 text-red-400 text-[11px] font-bold';
+                nodeStatus.textContent = 'متوقف';
+                mainBtnText.textContent = 'ابدأ التعدين الآن';
+                document.getElementById('ui-sync-text').textContent = 'متوقف مؤقتاً';
+            }
+
+            // السجلات
+            const txList = document.getElementById('ui-transactions-list');
+            document.getElementById('ui-logs-count').textContent = state.transactions.length + 14;
+            txList.innerHTML = state.transactions.map(tx => `
+                <div class="hh-card p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center shrink-0">
+                            <i data-lucide="check-circle-2" class="w-5 h-5 text-amber-400"></i>
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">${tx.title}</div>
+                            <div class="text-[10px] font-mono text-slate-400">${tx.date}</div>
+                        </div>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-sm font-black font-mono text-amber-400">${tx.amount} ${state.ticker}</div>
+                        <span class="inline-block mt-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-[9px] font-bold text-amber-300">${tx.status}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            // الفريق
+            document.getElementById('ui-circle-list').innerHTML = state.circle.map(m => `
+                <div class="hh-card p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full ${m.status === 'active' ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-slate-800 border-slate-700'} border flex items-center justify-center font-bold text-sm text-white">
+                            ${m.name.charAt(0)}
+                        </div>
+                        <div>
+                            <div class="text-sm font-bold text-white">${m.name}</div>
+                            <div class="text-[10px] ${m.status === 'active' ? 'text-emerald-400' : 'text-slate-400'}">
+                                ${m.status === 'active' ? 'يُعدّن الآن • ' + m.rate : 'غير نشط'}
+                            </div>
+                        </div>
+                    </div>
+                    ${m.status === 'inactive'
+                        ? `<button onclick="showToast('تم إرسال تذكير إلى ${m.name}', 'gold')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[10px] font-bold">تذكير</button>`
+                        : `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-green-glow"></span>`
+                    }
+                </div>
+            `).join('');
+
+            renderAdSlots();
+            populateSettingsInputs();
+            lucide.createIcons();
+        }
+
+        function renderAdSlots() {
+            const containers = document.querySelectorAll('.ad-slot-container');
+            if (!state.ads.enabled) {
+                containers.forEach(c => c.innerHTML = '');
+                return;
+            }
+
+            let html = '';
+            if (state.ads.mode === 'adsense') {
+                const pub = state.ads.adsensePub || 'ca-pub-XXXXXXXXXXXXXXXX';
+                const slot = state.ads.adsenseSlot || '1234567890';
+                html = `
+                    <div class="hh-card p-3 border-dashed border-amber-500/35 text-center relative overflow-hidden">
+                        <span class="absolute top-1.5 left-2 text-[8px] font-mono text-slate-500 uppercase tracking-widest">Google AdSense</span>
+                        <div class="py-3">
+                            <div class="text-[11px] font-bold text-amber-300 mb-0.5">مساحة إعلانية لـ Google AdSense</div>
+                            <div class="text-[9px] font-mono text-slate-500">Client: ${pub} | Slot: ${slot}</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <a href="${state.ads.extUrl}" target="_blank" rel="noopener noreferrer" class="block hh-card p-3.5 border-amber-500/30 bg-gradient-to-l from-[#1c140b] to-[#120d08] relative hover:border-amber-400/60 transition">
+                        <span class="absolute top-2 left-2.5 text-[9px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold">إعلان</span>
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center shrink-0">
+                                <i data-lucide="megaphone" class="w-5 h-5 text-amber-400"></i>
+                            </div>
+                            <div class="pl-8">
+                                <div class="text-xs font-bold text-white">${state.ads.extTitle}</div>
+                                <div class="text-[10px] text-slate-400 leading-snug mt-0.5">${state.ads.extDesc}</div>
+                            </div>
+                        </div>
+                    </a>
+                `;
+            }
+            containers.forEach(c => c.innerHTML = html);
+        }
+
+        function populateSettingsInputs() {
+            document.getElementById('set-network-name').value = state.networkName;
+            document.getElementById('set-ticker').value = state.ticker;
+            document.getElementById('set-price').value = state.price;
+            document.getElementById('set-rate').value = state.baseRate;
+            document.getElementById('set-blockchain').value = state.blockchain;
+            document.getElementById('set-telegram').value = state.telegramUrl;
+
+            document.getElementById('set-ads-enabled').checked = state.ads.enabled;
+            document.getElementById('set-ad-mode').value = state.ads.mode;
+            document.getElementById('set-adsense-pub').value = state.ads.adsensePub;
+            document.getElementById('set-adsense-slot').value = state.ads.adsenseSlot;
+            document.getElementById('set-ext-title').value = state.ads.extTitle;
+            document.getElementById('set-ext-desc').value = state.ads.extDesc;
+            document.getElementById('set-ext-url').value = state.ads.extUrl;
+        }
+
+        function saveAllSettings() {
+            state.networkName = document.getElementById('set-network-name').value.trim() || 'HIREHILLS';
+            state.ticker = (document.getElementById('set-ticker').value.trim() || 'HHT').toUpperCase();
+            state.price = parseFloat(document.getElementById('set-price').value) || 0.001307;
+            state.baseRate = parseFloat(document.getElementById('set-rate').value) || 0.40;
+            state.blockchain = document.getElementById('set-blockchain').value.trim() || 'Solana';
+            state.telegramUrl = document.getElementById('set-telegram').value.trim() || 'https://t.me/hirehillsnetwork';
+
+            state.ads.enabled = document.getElementById('set-ads-enabled').checked;
+            state.ads.mode = document.getElementById('set-ad-mode').value;
+            state.ads.adsensePub = document.getElementById('set-adsense-pub').value.trim();
+            state.ads.adsenseSlot = document.getElementById('set-adsense-slot').value.trim();
+            state.ads.extTitle = document.getElementById('set-ext-title').value.trim() || 'إعلان خارجي';
+            state.ads.extDesc = document.getElementById('set-ext-desc').value.trim();
+            state.ads.extUrl = document.getElementById('set-ext-url').value.trim() || '#';
+
+            saveState();
+            renderUI();
+            drawCandleChart();
+            showToast('تم حفظ الإعدادات وتحديث الإعلانات بنجاح!', 'green');
+        }
+
+        function resetDemoData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = structuredClone(defaultState);
+            renderUI();
+            showToast('تم إعادة ضبط بيانات المحاكاة', 'gold');
+        }
+
+        // =========================================
+        // 5. حلقة التعدين المباشر والعداد التنازلي
+        // =========================================
+        function toggleMining() {
+            state.isMining = !state.isMining;
+            saveState();
+            renderUI();
+            showToast(state.isMining ? 'تم تشغيل التعدين بنجاح' : 'تم إيقاف التعدين مؤقتاً', state.isMining ? 'green' : 'red');
+        }
+
+        setInterval(() => {
+            // تحديث وقت UTC للمخطط
+            document.getElementById('chart-utc-time').textContent = new Date().toISOString().substring(11, 19) + ' (UTC)';
+
+            if (!state.isMining) return;
+
+            const perSecond = getCurrentRate() / 3600;
+            state.sessionBalance += perSecond * 1.5; // تسريع طفيف ليلاحظ المستخدم الحركة
+            state.totalBalance += perSecond * 1.5;
+
+            if (state.remainingSeconds > 0) {
+                state.remainingSeconds--;
+            } else {
+                state.remainingSeconds = 21600; // إعادة دورة 6 ساعات
+                state.sessionsCount++;
+                state.transactions.unshift({
+                    id: Date.now(),
+                    title: 'مكافأة دورة تعدين',
+                    amount: `+${state.sessionBalance.toFixed(2)}`,
+                    date: new Date().toISOString().slice(0, 10).replace(/-/g, '/'),
+                    status: 'تم التحقق'
+                });
+                state.sessionBalance = 0;
+            }
+
+            // تحديث العداد التنازلي وشريط التقدم
+            const h = String(Math.floor(state.remainingSeconds / 3600)).padStart(2, '0');
+            const m = String(Math.floor((state.remainingSeconds % 3600) / 60)).padStart(2, '0');
+            const s = String(state.remainingSeconds % 60).padStart(2, '0');
+            document.getElementById('ui-countdown').textContent = `${h}:${m}:${s}`;
+
+            const pct = Math.min(100, Math.max(5, Math.round(((21600 - state.remainingSeconds) / 21600) * 100)));
+            document.getElementById('ui-progress-bar').style.width = `${pct}%`;
+            document.getElementById('ui-progress-pct').textContent = `${pct}%`;
+
+            document.getElementById('ui-session-balance').textContent = state.sessionBalance.toFixed(5);
+            document.getElementById('ui-total-balance-inline').textContent = state.totalBalance.toFixed(2);
+            document.getElementById('ui-wallet-balance').textContent = state.totalBalance.toFixed(2);
+            document.getElementById('ui-wallet-usd').textContent = `$${(state.totalBalance * state.price).toFixed(2)}`;
+
+            saveState();
+        }, 1000);
+
+        // =========================================
+        // 6. إعلان بمكافأة (تعزيز السرعة)
+        // =========================================
+        let adInterval = null;
+        function openRewardedAdModal() {
+            if (state.boostCount >= 3) {
+                showToast('لقد استخدمت جميع التعزيزات المتاحة (3/3)', 'gold');
+                return;
+            }
+            const modal = document.getElementById('rewarded-ad-modal');
+            const claimBtn = document.getElementById('ad-claim-btn');
+            const badge = document.getElementById('ad-timer-badge');
+            const bar = document.getElementById('ad-progress-bar');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            claimBtn.disabled = true;
+            claimBtn.className = 'w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-bold text-sm transition';
+            claimBtn.textContent = 'يرجى الانتظار...';
+
+            let sec = 5;
+            badge.textContent = `${sec} ثوانٍ`;
+            bar.style.width = '0%';
+
+            clearInterval(adInterval);
+            adInterval = setInterval(() => {
+                sec--;
+                bar.style.width = `${((5 - sec) / 5) * 100}%`;
+                if (sec > 0) {
+                    badge.textContent = `${sec} ثوانٍ`;
+                } else {
+                    clearInterval(adInterval);
+                    badge.textContent = 'جاهز!';
+                    claimBtn.disabled = false;
+                    claimBtn.className = 'w-full py-3 rounded-xl btn-gold font-extrabold text-sm transition';
+                    claimBtn.textContent = 'استلام المكافأة (+0.15/س)';
+                }
+            }, 1000);
+        }
+
+        function claimBoostReward() {
+            state.boostCount++;
+            saveState();
+            renderUI();
+            const modal = document.getElementById('rewarded-ad-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            showToast('تم تعزيز سرعة التعدين بمقدار +0.15/ساعة!', 'green');
+        }
+
+        // =========================================
+        // 7. نافذة السحب وتذكير الفريق
+        // =========================================
+        function openWithdrawModal() {
+            document.getElementById('withdraw-modal').classList.remove('hidden');
+            document.getElementById('withdraw-modal').classList.add('flex');
+        }
+        function closeWithdrawModal() {
+            document.getElementById('withdraw-modal').classList.add('hidden');
+            document.getElementById('withdraw-modal').classList.remove('flex');
+        }
+        function submitWithdraw() {
+            const addr = document.getElementById('wd-address').value.trim();
+            const amt = parseFloat(document.getElementById('wd-amount').value) || 0;
+            if (!addr || amt <= 0) {
+                showToast('الرجاء إدخال عنوان المحفظة ومبلغ صحيح', 'red');
+                return;
+            }
+            if (amt > state.totalBalance) {
+                showToast('الرصيد غير كافٍ لإتمام السحب', 'red');
+                return;
+            }
+            state.totalBalance -= amt;
+            state.withdrawsCount++;
+            state.transactions.unshift({
+                id: Date.now(),
+                title: 'طلب سحب خارجي',
+                amount: `-${amt.toFixed(2)}`,
+                date: new Date().toISOString().slice(0, 10).replace(/-/g, '/'),
+                status: 'قيد المراجعة'
+            });
+            saveState();
+            renderUI();
+            closeWithdrawModal();
+            showToast(`تم إرسال طلب سحب ${amt.toFixed(2)} ${state.ticker}`, 'green');
+        }
+
+        function pingAllInactive() {
+            showToast('تم إرسال إشعار تذكير لجميع الأعضاء غير النشطين', 'gold');
+        }
+
+        // =========================================
+        // 8. رسم مخطط الشموع اليابانية (Candlestick)
+        // =========================================
+        let currentTF = '15m';
+        function changeChartTF(tf) {
+            currentTF = tf;
+            document.querySelectorAll('.tf-btn').forEach(btn => {
+                if (btn.dataset.tf === tf) {
+                    btn.className = 'tf-btn px-2 py-1 rounded-md text-[11px] font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/30';
+                } else {
+                    btn.className = 'tf-btn px-2 py-1 rounded-md text-[11px] font-mono font-bold text-slate-400 hover:text-white';
+                }
+            });
+            drawCandleChart();
+        }
+
+        function drawCandleChart() {
+            const canvas = document.getElementById('candleChart');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // شبكة خلفية خفيفة
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.06)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 5; i++) {
+                const y = (h / 5) * i;
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+            }
+
+            // توليد بيانات شموع يابانية واقعية حول سعر العملة
+            const count = 26;
+            const base = state.price;
+            const candles = [];
+            let prev = base * 1.04;
+            for (let i = 0; i < count; i++) {
+                const open = prev;
+                const change = (Math.random() - 0.51) * (base * 0.08);
+                const close = Math.max(base * 0.7, open + change);
+                const high = Math.max(open, close) + Math.random() * base * 0.03;
+                const low = Math.min(open, close) - Math.random() * base * 0.03;
+                const vol = Math.random() * 40 + 10;
+                candles.push({ open, close, high, low, vol });
+                prev = close;
+            }
+
+            const maxP = Math.max(...candles.map(c => c.high));
+            const minP = Math.min(...candles.map(c => c.low));
+            const range = maxP - minP || 0.0001;
+            const chartH = h * 0.68;
+            const stepX = (w - 50) / count;
+            const candleW = Math.max(3, stepX * 0.58);
+
+            candles.forEach((c, i) => {
+                const x = i * stepX + 8;
+                const isUp = c.close >= c.open;
+                const color = isUp ? '#10b981' : '#ef4444';
+
+                const yHigh = chartH - ((c.high - minP) / range) * (chartH - 20) + 10;
+                const yLow = chartH - ((c.low - minP) / range) * (chartH - 20) + 10;
+                const yOpen = chartH - ((c.open - minP) / range) * (chartH - 20) + 10;
+                const yClose = chartH - ((c.close - minP) / range) * (chartH - 20) + 10;
+
+                // ذيل الشمعة (Wick)
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x + candleW / 2, yHigh);
+                ctx.lineTo(x + candleW / 2, yLow);
+                ctx.stroke();
+
+                // جسم الشمعة (Body)
+                ctx.fillStyle = color;
+                const bodyY = Math.min(yOpen, yClose);
+                const bodyH = Math.max(2, Math.abs(yClose - yOpen));
+                ctx.fillRect(x, bodyY, candleW, bodyH);
+
+                // أعمدة حجم التداول (Volume) في الأسفل
+                ctx.fillStyle = isUp ? 'rgba(16, 185, 129, 0.28)' : 'rgba(239, 68, 68, 0.28)';
+                ctx.fillRect(x, h - c.vol, candleW, c.vol);
+            });
+
+            // محور السعر على اليمين + شارة السعر الحالي
+            ctx.fillStyle = '#64748b';
+            ctx.font = '10px Inter';
+            ctx.fillText(maxP.toFixed(5), w - 46, 16);
+            ctx.fillText(((maxP + minP) / 2).toFixed(5), w - 46, chartH / 2 + 8);
+            ctx.fillText(minP.toFixed(5), w - 46, chartH - 4);
+
+            // خط السعر الحالي
+            const lastY = chartH - ((candles[count - 1].close - minP) / range) * (chartH - 20) + 10;
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.6)';
+            ctx.beginPath(); ctx.moveTo(0, lastY); ctx.lineTo(w - 48, lastY); ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#10b981';
+            ctx.fillRect(w - 48, lastY - 8, 46, 16);
+            ctx.fillStyle = '#050302';
+            ctx.font = 'bold 9px Inter';
+            ctx.fillText(state.price.toFixed(5), w - 45, lastY + 3);
+        }
+
+        window.addEventListener('resize', drawCandleChart);
+
+        // بدء التشغيل الأولي
+        renderUI();
+        drawCandleChart();
+    </script>
+</body>
+</html>
